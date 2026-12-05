@@ -1064,3 +1064,107 @@ body {
 .auth-submit{background:#347fc4;color:#fff}
 :root[data-theme="light"] .welcome{background:#eaf2fa;border-color:#d8e4ef}
 :root[data-theme="light"] .metric:hover,:root[data-theme="light"] .panel:hover{box-shadow:0 10px 24px rgba(25,55,85,.09)}
+
+/* --------------------------------------------------------------------------
+   VOLTGUARD WORKSPACE REFRESH — December 2026
+   A restrained product UI: clearer hierarchy, quieter surfaces, real page views.
+   -------------------------------------------------------------------------- */
+:root{
+  --bg:#080f19;--panel:#101b29;--panel2:#132235;--line:#223246;
+  --text:#edf3f8;--muted:#91a1b3;--cyan:#55d6c4;--blue:#76a9e8;
+  --sidebar:#0b1522;--soft-bg:#142438;--nav-hover:#14283c;
+  --welcome-bg:#12263a;--input-bg:#0b1623;--input-border:#2a3b50;
+  --chat-bot-bg:#17283a;--chat-user-bg:#17443f;--room-icon-bg:#173b43;
+  --auth-card-bg:#101b29;--chart-label:#9aabba;--chart-tick:#71849a;
+}
+body{background:var(--bg);color:var(--text);letter-spacing:.005em}
+.app-shell{min-height:100vh;background:var(--bg);align-items:stretch}
+.sidebar{position:sticky;top:0;height:100vh;width:258px;min-width:258px;padding:27px 17px 18px;background:var(--sidebar);border-right:1px solid #1c2b3d;box-shadow:none}
+.brand{margin:0 7px 48px;gap:13px}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:#55d6c4;color:#071b21;box-shadow:none}
+.brand b{font-size:14px;letter-spacing:2px}
+.brand small{font-size:9px;letter-spacing:1.45px;color:#8497aa}
+.side-label{margin:0 11px 12px;color:#71859a;font-size:10px;letter-spacing:1.7px}
+.sidebar .nav{min-height:46px;margin:4px 0;padding:11px 13px;border:1px solid transparent;border-radius:10px;gap:13px;color:#a1b0bf;font-size:13px;font-weight:600;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.sidebar .nav:hover{transform:translateX(3px);background:#132437;border-color:#20384d;color:#eaf4f8}
+.sidebar .nav.active{background:#142b3c;border-color:#25465a;color:#76dfd0;box-shadow:inset 3px 0 #55d6c4}
+.nav-icon{width:18px;color:#83a8c2;font-size:16px}
+.sidebar .nav.active .nav-icon{color:#6cddce}
+.side-label-bottom{margin-top:32px}
+.account-nav{margin-top:9px;padding:11px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--text);text-align:left;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.account-nav:hover{transform:translateY(-2px);background:#142437;border-color:#294057}
+.account-nav-copy b{font-size:12px}.account-nav-copy small{font-size:10px;color:var(--muted)}
+.side-bottom{margin-top:auto;background:#101e2d;border-color:#25374b;border-radius:12px;padding:14px 13px}
+.connection-dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(85,214,196,.10)}
+.main{width:calc(100% - 258px);max-width:none;margin:0;padding:29px clamp(22px,3vw,48px) 34px}
+.topbar{min-height:76px;margin-bottom:27px;padding-bottom:19px;border-bottom:1px solid #1c2a3a;gap:18px}
+.topbar h1{font-size:29px;font-weight:600;letter-spacing:-.04em;margin:7px 0 0}
+.topbar .eyebrow{font-size:10px;letter-spacing:1.8px;color:#7e98b2}
+.top-actions{gap:9px}
+.icon-btn,.theme-toggle,.logout-btn{min-height:40px;border:1px solid #2a3c50;border-radius:10px;background:#111f2e;color:#dce7ef;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.icon-btn:hover,.theme-toggle:hover,.logout-btn:hover{transform:translateY(-2px);border-color:#477184;background:#172a3d}
+.avatar-button{width:42px;height:42px;border:1px solid #31566a;font-size:12px;cursor:pointer;transition:transform .18s ease}
+.avatar-button:hover{transform:translateY(-2px)}
+.demo-mode-btn{min-height:39px;padding:0 14px;border:1px solid #356b68;border-radius:10px;background:#102d31;color:#83e1d4;font-size:11px;font-weight:700;letter-spacing:.02em;cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.demo-mode-btn:hover{transform:translateY(-2px);background:#153b3e;border-color:#55b9ad}
+.demo-mode-btn.demo-active{background:#3b3020;border-color:#8d7040;color:#ffd38a}
+.live-pill{background:#111f2d;border-color:#2a3c50;padding:9px 12px}
+.welcome{position:relative;min-height:190px;padding:34px 38px;margin-bottom:20px;border-radius:16px;background:#112338;border:1px solid #294158;box-shadow:none}
+.welcome:after{content:"";position:absolute;right:-60px;top:-120px;width:360px;height:360px;border:1px solid rgba(113,174,191,.10);border-radius:50%;box-shadow:0 0 0 38px rgba(113,174,191,.025),0 0 0 76px rgba(113,174,191,.02);pointer-events:none}
+.welcome h2{font-size:clamp(26px,2.7vw,38px);letter-spacing:-.045em;font-weight:600;margin:12px 0 10px}
+.welcome h2 span{color:#63d9ca}
+.welcome p:last-child{font-size:13px;color:#a8b8c8;line-height:1.7}
+.welcome-icon{position:relative;z-index:1;width:86px;height:86px;padding:0;display:grid;place-items:center;border:1px solid #31566a;border-radius:22px;background:#173746;color:#70d9ce;font-size:52px;opacity:1}
+.metrics{gap:15px;margin-bottom:18px}
+.metric,.panel{background:#101c2a;border:1px solid #26384c;border-radius:15px;box-shadow:0 8px 22px rgba(0,0,0,.10)}
+.metric{position:relative;min-height:156px;padding:20px 21px;overflow:hidden;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.metric:before{content:"";position:absolute;top:0;left:20px;right:20px;height:2px;background:#4ebead;opacity:.75}
+.metric:hover,.panel:hover{border-color:#38536a}
+.metric:hover{transform:translateY(-3px);background:#122235}
+.metric-top{font-size:12px;color:#a9b8c7}
+.metric-icon{width:35px;height:35px;display:grid;place-items:center;border:1px solid #28505a;border-radius:11px;background:#153541;color:#6cdbcf;font-size:17px}
+.metric strong{font-size:32px;letter-spacing:-.045em;margin:16px 0 4px}
+.metric p,.panel-head p{font-size:11px;color:#8fa1b3;line-height:1.55}
+.content-grid{gap:17px;margin-bottom:17px}
+.panel{padding:21px}
+.panel-head{margin-bottom:20px}
+.panel-head h3{font-size:15px;letter-spacing:-.015em}
+.analytics-summary{border-radius:10px;background:#0c1724;border:1px solid #1e3043;padding:13px 15px}
+.chart-wrap{height:245px}
+.room-circle,.device-symbol{background:#173641;border:1px solid #28515a;color:#70d9ce}
+.event{background:#142437;border:1px solid #20364a}
+.dashboard-view{min-height:55vh;animation:view-enter .2s ease both}
+.dashboard-view[hidden]{display:none!important}
+.page-intro{margin:4px 0 22px}
+.page-intro h2{font-size:27px;letter-spacing:-.035em;margin:7px 0 7px}
+.page-intro>p:last-child{max-width:700px;color:#91a4b6;font-size:12px;line-height:1.7}
+.dashboard-view .panel{max-width:none}
+.dashboard-view .assistant-card{min-height:480px}
+.dashboard-view .assistant-card .chat-messages{min-height:310px;max-height:520px}
+.account-grid{gap:17px}
+.account-profile-avatar{border-radius:18px;background:#173b46;border:1px solid #315c68;color:#79e0d3}
+.profile-form input,.profile-form select,.profile-form textarea{background:#0b1623;border:1px solid #2a3d51;border-radius:9px;color:var(--text)}
+.profile-form input:focus{outline:2px solid rgba(85,214,196,.22);border-color:#4e9f9a}
+.primary-action{background:#55d6c4;color:#06201e;border-radius:9px;font-weight:700}
+.secondary-action,.settings-action{border:1px solid #30465a;background:#142538;color:#dce7ef;border-radius:9px}
+.device-footnote,.settings-note{color:#8297aa;line-height:1.65}
+#settings-view .panel,#account-view .panel,#leakage-view .panel{background:#101c2a}
+footer{color:#71859a}
+:root[data-theme="light"] .sidebar{background:#fff;border-color:#dce5ee}
+:root[data-theme="light"] .sidebar .nav{color:#52677c}
+:root[data-theme="light"] .sidebar .nav:hover{background:#f0f6fa;border-color:#dce7ef;color:#20364a}
+:root[data-theme="light"] .sidebar .nav.active{background:#eaf6f4;border-color:#cce8e2;color:#087f79}
+:root[data-theme="light"] .account-nav:hover,:root[data-theme="light"] .side-bottom{background:#f4f8fb;border-color:#dce5ee}
+:root[data-theme="light"] .main{background:#f5f8fb}
+:root[data-theme="light"] .topbar{border-color:#dce5ee}
+:root[data-theme="light"] .icon-btn,:root[data-theme="light"] .theme-toggle,:root[data-theme="light"] .logout-btn,:root[data-theme="light"] .live-pill{background:#fff;border-color:#d6e0e9;color:#30485f}
+:root[data-theme="light"] .demo-mode-btn{background:#e8f7f4;color:#087f79;border-color:#bfe4dc}
+:root[data-theme="light"] .welcome{background:#eaf2f8;border-color:#d6e3ed}
+:root[data-theme="light"] .welcome p:last-child{color:#536c82}
+:root[data-theme="light"] .metric,:root[data-theme="light"] .panel{background:#fff;border-color:#dce5ee;box-shadow:0 5px 16px rgba(32,55,77,.045)}
+:root[data-theme="light"] .metric:hover,:root[data-theme="light"] .panel:hover{border-color:#b9d1df}
+:root[data-theme="light"] .analytics-summary,:root[data-theme="light"] .event{background:#f4f8fb;border-color:#e0e8ef}
+:root[data-theme="light"] .profile-form input{background:#fff;border-color:#ccd9e5;color:#17283b}
+:root[data-theme="light"] .secondary-action,:root[data-theme="light"] .settings-action{background:#f2f6fa;color:#263d52;border-color:#d2dee8}
+@media(max-width:1050px){.sidebar{width:220px;min-width:220px}.main{width:calc(100% - 220px);padding:24px 22px}.top-actions{gap:6px}.topbar{align-items:flex-start}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.app-shell{display:block}.sidebar{position:relative;width:100%;height:auto;min-width:0;padding:13px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0 4px 13px}.sidebar .side-label,.side-bottom,.side-label-bottom{display:none}.sidebar .nav{display:inline-flex;width:auto;min-height:37px;margin:2px;padding:8px 10px;font-size:11px}.sidebar .nav span:not(.nav-icon){display:inline!important}.account-nav{margin:8px 0 0;width:100%}.main{width:100%;padding:18px 14px}.topbar{flex-direction:column;align-items:stretch}.top-actions{flex-wrap:wrap}.welcome{padding:23px 20px;min-height:150px}.welcome-icon{width:58px;height:58px;font-size:34px;border-radius:16px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid,.lower-grid{grid-template-columns:1fr}.dashboard-view .assistant-card{min-height:0}.dashboard-view .assistant-card .chat-messages{min-height:220px}}

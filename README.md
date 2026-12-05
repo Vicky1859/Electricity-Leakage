@@ -2,6 +2,13 @@
 
 A GitHub-ready starter project for **Vercel + Supabase + Sarvam AI**.
 
+
+## December 2026 workspace refresh
+
+This release refreshes the authenticated dashboard styling and navigation while retaining the existing Supabase authentication, API routes, schema, ESP32 telemetry flow and Sarvam integration. The dashboard workspace includes Overview, Live monitoring, Leakage detection, Alerts & events, Analytics, AI assistant, Settings and My account views. Demo Mode uses browser-side sample values only and does not submit them to the API or Supabase.
+
+The HTML references versioned CSS and JavaScript URLs so browsers are less likely to reuse stale cached assets after deployment. Upload the contents of this ZIP to the repository root (not the ZIP file itself), then deploy once from the connected GitHub branch.
+
 ## What this implements
 
 - Dashboard for current, voltage, temperature, power, occupancy and appliance status.
