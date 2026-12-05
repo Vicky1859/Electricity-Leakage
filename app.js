@@ -101,10 +101,21 @@ async function api(path, options={}) {
   }
   return data;
 }
+function cleanAssistantText(value) {
+  return String(value ?? "")
+    .replace(/\*{1,3}/g, "")                 // remove Markdown emphasis markers
+    .replace(/^\s*[-•]\s+/gm, "")          // turn bullet items into plain lines
+    .replace(/^\s*#{1,6}\s+/gm, "")         // remove Markdown heading markers
+    .replace(/`{1,3}/g, "")                    // remove inline/code fences
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1 ($2)")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 function addMessage(text, who) {
   const el = document.createElement("div");
   el.className = `message ${who}`;
-  el.textContent = text;
+  el.textContent = who === "bot" ? cleanAssistantText(text) : text;
   $("chat-messages").appendChild(el);
   $("chat-messages").scrollTop = $("chat-messages").scrollHeight;
 }
@@ -352,7 +363,7 @@ $("chat-form").addEventListener("submit", async (e)=>{
   const history=[...$("chat-messages").querySelectorAll(".message")].filter(x=>x!==pending).slice(-10).map(x=>({role:x.classList.contains("user")?"user":"assistant",content:x.textContent}));
   try {
     const result=await api("/api/chat",{method:"POST",body:JSON.stringify({messages:history})});
-    pending.textContent=result.reply || "No response received.";
+    pending.textContent=cleanAssistantText(result.reply || "No response received.");
   } catch(err) { pending.textContent=err.message; }
 });
 

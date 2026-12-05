@@ -123,3 +123,7 @@ The account page reads identity and account creation information from the active
 ### Safety note
 
 VoltGuard is an educational monitoring prototype. Its readings and detection indicators are not a certified electrical protection system and cannot guarantee detection of every fault. Keep appropriate certified protection devices installed; mains-side wiring and testing must be handled by a qualified electrician.
+
+## Latest interface update
+
+The current release includes a consistent dark-first interface across the landing, authentication, and dashboard screens; dedicated dashboard views; a local-only Demo Mode; account and settings pages; and plain-text formatting for AI assistant replies. Assistant Markdown emphasis and leading bullet markers are cleaned before display. Demo readings are generated in the browser and are not submitted to the database.
