@@ -100,3 +100,19 @@ Send the reading to `POST /api/readings` with `Content-Type: application/json` a
 The dashboard includes a device heartbeat indicator (online when a reading was received within 90 seconds), a device overview, 24-hour/7-day/30-day reading filters, an estimated recorded-energy summary, alert filters, a dashboard-only floating VoltGuard AI launcher, theme and optional browser-notification settings, and a printable report that can be saved as PDF from the browser print dialog.
 
 Analytics and reports use readings and events already stored in Supabase. Energy is an estimate calculated from adjacent power samples, with gaps capped at one hour; it is not a utility-bill meter. The API requests up to 500 recent readings for the dashboard. A device is only shown as online when fresh telemetry is received.
+
+## Updated dashboard experience
+
+The dashboard includes separate workspace views for Overview, Live Monitoring, Leakage Detection, Alerts & Events, Analytics, AI Assistant, Settings, and My Account. Sidebar navigation switches between views and supports browser back/forward navigation.
+
+### Demo Mode
+
+Use **Demo mode** in the dashboard top bar to display locally generated sample readings, a sample event, and a chart. Demo values are held in browser memory only; the demo does not submit telemetry or events to the API or Supabase and does not send commands to the ESP32. Exit Demo Mode to reload the authenticated live data.
+
+### My Account
+
+The account page reads identity and account creation information from the active Supabase Auth session. Profile name and optional phone are saved as Supabase Auth user metadata. An uploaded profile picture is stored in the current browser's local storage (not in Supabase Storage), so it is local to that browser. Password updates use Supabase Auth. Google sign-in status is shown from the user's linked sign-in providers.
+
+### Safety note
+
+VoltGuard is an educational monitoring prototype. Its readings and detection indicators are not a certified electrical protection system and cannot guarantee detection of every fault. Keep appropriate certified protection devices installed; mains-side wiring and testing must be handled by a qualified electrician.

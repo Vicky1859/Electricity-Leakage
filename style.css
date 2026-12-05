@@ -1018,3 +1018,49 @@ body {
 [data-theme="light"] .insight-list b,[data-theme="light"] .device-details b{color:#263f56}
 [data-theme="light"] .assistant-card,[data-theme="light"] .settings-popover{background:linear-gradient(145deg,#fff,#f8fbfd);box-shadow:0 20px 60px rgba(39,70,100,.2)}
 @media(max-width:700px){.device-grid{grid-template-columns:1fr}.assistant-card{right:12px;bottom:83px}.chat-launcher{right:13px;bottom:13px;padding:10px 13px}.settings-popover{right:12px;top:75px}.device-details{grid-template-columns:1fr 1fr}.device-details>div:first-child{grid-column:1/-1}.analytics-head{gap:8px}.mini-select{max-width:130px}.analytics-summary{align-items:flex-start;gap:8px;flex-direction:column}}
+
+/* VoltGuard workspace navigation and account pages */
+.sidebar .nav{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:43px;padding:10px 13px;margin:3px 0;border-radius:9px;color:var(--muted);font-size:12px;font-weight:600;transition:background .18s ease,color .18s ease,transform .18s ease,border-color .18s ease;border:1px solid transparent}
+.sidebar .nav:hover{background:rgba(65,139,214,.09);color:var(--text);transform:translateX(3px)}
+.sidebar .nav.active{background:rgba(65,139,214,.13);border-color:rgba(75,151,225,.2);color:var(--text)}
+.nav-icon{width:18px;text-align:center;color:var(--blue,#6da9ed);font-size:16px}
+.side-label-bottom{margin-top:28px}
+.account-nav{width:100%;display:flex;align-items:center;gap:10px;text-align:left;margin-top:8px;padding:10px 8px;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--text);cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.account-nav:hover{background:rgba(65,139,214,.09);border-color:var(--line);transform:translateY(-2px)}
+.mini-avatar{width:32px;height:32px;min-width:32px;display:grid;place-items:center;font-size:10px}
+.account-nav-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.account-nav-copy b{font-size:11px}.account-nav-copy small{font-size:9px;color:var(--muted)}.account-chevron{margin-left:auto;color:var(--muted);font-size:18px}
+.avatar-button{cursor:pointer;border:1px solid var(--line);font:700 11px "DM Sans";background-color:var(--panel);color:var(--text);overflow:hidden}
+.avatar-button:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.demo-mode-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 12px;border-radius:8px;font:600 10px "DM Sans";cursor:pointer;white-space:nowrap;transition:all .18s ease}
+.demo-mode-btn:hover{border-color:var(--blue,#5e9eff);transform:translateY(-2px)}.demo-mode-btn.demo-active{background:rgba(65,139,214,.14);border-color:var(--blue,#5e9eff);color:var(--text)}
+.dashboard-view{animation:view-enter .22s ease both}.dashboard-view[hidden]{display:none!important}
+@keyframes view-enter{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page-intro{margin:4px 0 22px}.page-intro h2{font:600 25px "Space Grotesk",sans-serif;margin:5px 0 7px;color:var(--text)}.page-intro>p:last-child{font-size:12px;color:var(--muted);max-width:680px;line-height:1.65}
+.dashboard-view .content-grid,.dashboard-view .metrics{margin-bottom:18px}
+.dashboard-view .assistant-card{position:relative;right:auto;bottom:auto;width:100%;max-width:none;display:flex;min-height:440px}
+.dashboard-view .assistant-card .chat-messages{min-height:280px;max-height:480px}
+.leakage-panel{max-width:850px}.leakage-status-row{display:flex;align-items:center;gap:15px;padding:22px 0;border-bottom:1px solid var(--line);margin-bottom:12px}.leakage-status-mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(66,184,145,.12);color:#55c49b;font-size:21px;font-weight:700}.leakage-status-mark.warning{background:rgba(230,171,75,.13);color:#e6ab4b}.leakage-status-row b{font-size:14px}.leakage-status-row p{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.account-profile-panel{grid-row:span 2}.account-profile-top{display:flex;align-items:center;gap:14px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:18px}.account-profile-top h3{font:600 17px "Space Grotesk";margin:0 0 5px}.account-profile-top p{font-size:11px;color:var(--muted)}.account-profile-avatar{width:58px;height:58px;border-radius:16px;background:#183451;color:#dcecff;display:grid;place-items:center;font-weight:700;background-position:center;background-size:cover;overflow:hidden}.has-photo{background-position:center!important;background-size:cover!important;color:transparent!important}
+.profile-form{display:flex;flex-direction:column;gap:9px}.profile-form label{font-size:11px;font-weight:600;color:var(--muted);margin-top:5px}.profile-form input{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg,var(--panel));color:var(--text);font:12px "DM Sans"}.profile-form input[type=file]{font-size:10px}.primary-action,.secondary-action{padding:10px 13px;border-radius:8px;font:600 11px "DM Sans";cursor:pointer;margin-top:10px}.primary-action{background:#347fc4;color:white;border:1px solid #347fc4}.secondary-action{background:transparent;color:var(--text);border:1px solid var(--line)}.primary-action:hover,.secondary-action:hover{transform:translateY(-2px)}.profile-message{font-size:11px;color:var(--cyan);min-height:14px}.settings-page-panel{max-width:780px;padding:20px}.settings-page-panel .settings-row{padding:16px 0;border-bottom:1px solid var(--line)}
+@media(max-width:950px){.account-grid{grid-template-columns:1fr}.account-profile-panel{grid-row:auto}}
+@media(max-width:700px){.sidebar .nav{padding:9px 10px}.demo-mode-btn{padding:8px 9px;font-size:9px}.top-actions{flex-wrap:wrap}.page-intro h2{font-size:22px}}
+/* Responsive sidebar labels and restrained product styling */
+@media(max-width:700px){
+  .sidebar .nav span:not(.nav-icon){display:none!important}
+  .sidebar .nav .nav-icon{display:inline-block!important}
+  .account-nav{justify-content:center;padding:8px 2px}
+  .account-nav-copy,.account-chevron{display:none!important}
+  .side-label-bottom{display:none!important}
+  .sidebar .brand{justify-content:center}
+}
+/* Keep the product UI crisp rather than overly glossy. */
+.app-shell{background:var(--bg)}
+.sidebar{backdrop-filter:none;box-shadow:none}
+.welcome{background:var(--panel2);border-color:var(--line);box-shadow:none}
+.metric,.panel{box-shadow:none}
+.metric:hover,.panel:hover{box-shadow:0 10px 24px rgba(0,0,0,.12);border-color:rgba(94,158,255,.38)}
+.auth-screen{background:var(--bg)}
+.auth-card{background:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.auth-submit{background:#347fc4;color:#fff}
+:root[data-theme="light"] .welcome{background:#eaf2fa;border-color:#d8e4ef}
+:root[data-theme="light"] .metric:hover,:root[data-theme="light"] .panel:hover{box-shadow:0 10px 24px rgba(25,55,85,.09)}

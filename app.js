@@ -67,6 +67,8 @@ function showDashboard(session) {
   $("landing-page").hidden = true;
   $("auth-screen").hidden = true;
   $("app-shell").hidden = false;
+  setupDashboardViews();
+  navigateDashboard(location.hash.slice(1) || "overview", false);
   const name = session.user.user_metadata?.full_name || session.user.email || "VoltGuard User";
   $("user-avatar").textContent = name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
   refresh();
@@ -76,6 +78,9 @@ function showDashboard(session) {
 function showSignedOut() {
   currentSession = null;
   dashboardVisible = false;
+  demoModeActive = false;
+  const demoButton = $("demo-mode-toggle");
+  if (demoButton) { demoButton.textContent = "▷ Demo mode"; demoButton.classList.remove("demo-active"); }
 
   if (refreshTimer) clearInterval(refreshTimer);
   refreshTimer = null;
@@ -155,7 +160,7 @@ function setLatest(r) {
   $("room-chip").textContent = r.occupied === false && r.appliance_on === true ? "CHECK LOAD" : "MONITORING";
 }
 async function refresh() {
-  if (!dashboardVisible || !currentSession) return;
+  if (!dashboardVisible || !currentSession || demoModeActive) return;
   try {
     const [health, readings, events] = await Promise.all([api("/api/health"),api("/api/readings"),api("/api/events")]);
     $("api-status").textContent = health.database_configured ? "API + database connected" : "API online · database setup pending";
@@ -189,6 +194,8 @@ async function refresh() {
       if (fresh.length && Notification.permission === "granted") new Notification("VoltGuard: new alert", {body:fresh[0].message || fresh[0].event_type || "A new device alert was recorded."});
     }
     lastAlertIds = new Set(latestEventRows.map(e => String(e.id)));
+    updateLeakageView();
+    $("account-device-id").textContent = latest?.device_id || "Waiting for data";
   } catch(e) {
     $("api-status").textContent = e.message.includes("401") ? "Please sign in again" : "API connection issue";
     $("sensor-live-label").textContent = "STATUS UNKNOWN";
@@ -219,7 +226,7 @@ function downloadReport() {
   if (!reportWindow) { alert("Please allow pop-ups to create your report."); return; }
   const readingRows = rows.slice(0,100).map(r=>`<tr><td>${escapeHtml(new Date(r.created_at).toLocaleString())}</td><td>${fmt(r.current_a)}</td><td>${fmt(r.voltage_v,1)}</td><td>${fmt(r.temperature_c,1)}</td><td>${fmt(r.power_w,1)}</td></tr>`).join("");
   const eventRows = events.slice(0,50).map(e=>`<tr><td>${escapeHtml(e.event_type || "EVENT")}</td><td>${escapeHtml(e.message || "")}</td><td>${e.resolved ? "Resolved" : "Open"}</td><td>${escapeHtml(e.created_at ? new Date(e.created_at).toLocaleString() : "")}</td></tr>`).join("");
-  reportWindow.document.write(`<!doctype html><html><head><title>VoltGuard Report</title><style>body{font:14px Arial,sans-serif;color:#17283b;padding:32px}h1{color:#087f79}p{color:#52697e}.summary{display:flex;gap:18px;flex-wrap:wrap;margin:24px 0}.summary div{border:1px solid #d9e4eb;padding:14px;border-radius:10px;min-width:130px}small{display:block;color:#647b90;margin-bottom:6px}table{width:100%;border-collapse:collapse;margin:14px 0 28px;font-size:11px}th,td{border:1px solid #dce5eb;padding:8px;text-align:left}th{background:#edf5f6}button{padding:10px 16px;background:#087f79;color:#fff;border:0;border-radius:7px;cursor:pointer}@media print{button{display:none}body{padding:0}}</style></head><body><h1>VOLTGUARD</h1><h2>Energy monitoring report</h2><p>Generated ${generated}. This report summarizes readings stored by your educational IoT prototype. It is not a certified electrical safety inspection.</p><div class="summary"><div><small>Latest current</small><b>${fmt(latest.current_a)} A</b></div><div><small>Latest voltage</small><b>${fmt(latest.voltage_v,1)} V</b></div><div><small>Latest temperature</small><b>${fmt(latest.temperature_c,1)} °C</b></div><div><small>Latest power</small><b>${fmt(latest.power_w,1)} W</b></div></div><h3>Recent sensor readings</h3><table><thead><tr><th>Time</th><th>Current (A)</th><th>Voltage (V)</th><th>Temperature (°C)</th><th>Power (W)</th></tr></thead><tbody>${readingRows || "<tr><td colspan='5'>No readings recorded.</td></tr>"}</tbody></table><h3>Recent alerts</h3><table><thead><tr><th>Type</th><th>Message</th><th>Status</th><th>Time</th></tr></thead><tbody>${eventRows || "<tr><td colspan='4'>No alerts recorded.</td></tr>"}</tbody></table><button onclick="window.print()">Print / Save as PDF</button></body></html>`);
+  reportWindow.document.write(`<!doctype html><html><head><title>VoltGuard Report</title><style>body{font:14px Arial,sans-serif;color:#17283b;padding:32px}h1{color:#087f79}p{color:#52697e}.summary{display:flex;gap:18px;flex-wrap:wrap;margin:24px 0}.summary div{border:1px solid #d9e4eb;padding:14px;border-radius:10px;min-width:130px}small{display:block;color:#647b90;margin-bottom:6px}table{width:100%;border-collapse:collapse;margin:14px 0 28px;font-size:11px}th,td{border:1px solid #dce5eb;padding:8px;text-align:left}th{background:#edf5f6}button{padding:10px 16px;background:#087f79;color:#fff;border:0;border-radius:7px;cursor:pointer}@media print{button{display:none}body{padding:0}}</style></head><body><h1>VOLTGUARD</h1><h2>Energy monitoring report</h2><p>Generated ${generated}. ${demoModeActive ? "DEMO MODE: the values in this report are simulated sample data and were not stored in Supabase." : "This report summarizes readings stored by your educational IoT prototype."} It is not a certified electrical safety inspection.</p><div class="summary"><div><small>Latest current</small><b>${fmt(latest.current_a)} A</b></div><div><small>Latest voltage</small><b>${fmt(latest.voltage_v,1)} V</b></div><div><small>Latest temperature</small><b>${fmt(latest.temperature_c,1)} °C</b></div><div><small>Latest power</small><b>${fmt(latest.power_w,1)} W</b></div></div><h3>Recent sensor readings</h3><table><thead><tr><th>Time</th><th>Current (A)</th><th>Voltage (V)</th><th>Temperature (°C)</th><th>Power (W)</th></tr></thead><tbody>${readingRows || "<tr><td colspan='5'>No readings recorded.</td></tr>"}</tbody></table><h3>Recent alerts</h3><table><thead><tr><th>Type</th><th>Message</th><th>Status</th><th>Time</th></tr></thead><tbody>${eventRows || "<tr><td colspan='4'>No alerts recorded.</td></tr>"}</tbody></table><button onclick="window.print()">Print / Save as PDF</button></body></html>`);
   reportWindow.document.close();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -456,3 +463,191 @@ if (data.session && !recoveryInProgress) {
   }
 }
 initializeAuth();
+
+// Dashboard workspace navigation: each sidebar destination is a distinct view.
+let activeDashboardView = "overview";
+let dashboardViewsReady = false;
+let demoModeActive = false;
+let demoRows = [];
+let profilePictureData = "";
+function setupDashboardViews() {
+  if (dashboardViewsReady) return;
+  const main = document.querySelector(".main");
+  const footer = main.querySelector("footer");
+  const welcome = main.querySelector(".welcome");
+  const metrics = $("overview");
+  const readings = $("readings");
+  const device = $("device-management");
+  const oldAlerts = $("alerts");
+  const chartPanel = readings.querySelector(".chart-panel");
+  const roomPanel = readings.querySelector(".room-panel");
+  const alertPanel = oldAlerts.querySelector(":scope > .panel:first-child");
+  const assistantPanel = oldAlerts.querySelector("#assistant");
+  const makeView = (id, title, eyebrow="WORKSPACE") => {
+    const section = document.createElement("section");
+    section.className = "dashboard-view";
+    section.id = `${id}-view`;
+    section.dataset.page = id;
+    section.hidden = true;
+    const intro = document.createElement("div");
+    intro.className = "page-intro";
+    intro.innerHTML = `<p class="eyebrow">${eyebrow}</p><h2>${title}</h2>`;
+    section.appendChild(intro);
+    main.insertBefore(section, $("leakage-view"));
+    return section;
+  };
+  const overview = makeView("overview", "Overview", "IOT ENERGY MANAGEMENT");
+  overview.append(welcome, metrics);
+  const live = makeView("live", "Live monitoring", "DEVICE TELEMETRY");
+  live.append(roomPanel, device);
+  const analytics = makeView("analytics", "Analytics", "ENERGY INSIGHTS");
+  analytics.append(chartPanel);
+  const alerts = makeView("alerts", "Alerts & events", "EVENT ACTIVITY");
+  alerts.append(alertPanel);
+  const assistant = makeView("assistant", "VoltGuard AI assistant", "PROJECT ASSISTANT");
+  assistant.append(assistantPanel);
+  [readings, oldAlerts].forEach(node => node.remove());
+  dashboardViewsReady = true;
+}
+function navigateDashboard(view, push=true) {
+  if (view === "account") view = "account";
+  const valid = ["overview", "live", "leakage", "alerts", "analytics", "assistant", "settings", "account"];
+  if (!valid.includes(view)) view = "overview";
+  setupDashboardViews();
+  activeDashboardView = view;
+  document.querySelectorAll(".dashboard-view").forEach(section => { section.hidden = section.dataset.page !== view; });
+  document.querySelectorAll(".sidebar .nav[data-view]").forEach(link => link.classList.toggle("active", link.dataset.view === view));
+  const titles = {overview:"Overview",live:"Live monitoring",leakage:"Leakage detection",alerts:"Alerts & events",analytics:"Analytics",assistant:"AI assistant",settings:"Settings",account:"My account"};
+  $("topbar-title").textContent = titles[view] || "Overview";
+  if (push) history.pushState({voltguardView:view}, "", `#${view}`);
+  if (view === "account") populateAccountView();
+  if (view === "leakage") updateLeakageView();
+  if (view === "assistant") openChat(); else closeChat();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function updateLeakageView() {
+  const latest = latestChartRows[0];
+  const open = latestEventRows.filter(event => !event.resolved).length;
+  $("leakage-mode-label").textContent = demoModeActive ? "SIMULATED DATA" : "LIVE DATA";
+  $("leak-current").textContent = latest ? `${fmt(latest.current_a)} A` : "--";
+  $("leak-voltage").textContent = latest ? `${fmt(latest.voltage_v,1)} V` : "--";
+  $("leak-open-events").textContent = String(open);
+  const hasData = Boolean(latest);
+  const hasOpen = open > 0;
+  $("leakage-status-mark").textContent = hasOpen ? "!" : hasData ? "✓" : "—";
+  $("leakage-status-mark").classList.toggle("warning", hasOpen);
+  $("leakage-status-title").textContent = hasOpen ? "Open events need review" : hasData ? "No open events in current records" : "Waiting for sensor readings";
+  $("leakage-status-copy").textContent = hasOpen ? `${open} unresolved event${open===1?"":"s"} recorded by the device.` : hasData ? "Telemetry is available. This does not certify that the electrical installation is safe." : "Connect the ESP32 and wait for telemetry to appear.";
+}
+function populateAccountView() {
+  if (!currentSession?.user) return;
+  const user = currentSession.user;
+  const metadata = user.user_metadata || {};
+  const name = metadata.full_name || metadata.name || user.email || "VoltGuard User";
+  const initials = name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase() || "VG";
+  $("account-display-name").textContent = name;
+  $("account-display-email").textContent = user.email || "—";
+  $("profile-name").value = metadata.full_name || metadata.name || "";
+  $("profile-phone").value = metadata.phone || "";
+  $("account-email-detail").textContent = user.email || "—";
+  $("account-created").textContent = user.created_at ? new Date(user.created_at).toLocaleDateString() : "Unavailable";
+  const providers = user.app_metadata?.providers || [user.app_metadata?.provider || "email"];
+  $("account-provider").textContent = providers.join(", ");
+  $("account-google").textContent = providers.includes("google") ? "Connected" : "Not connected";
+  $("account-device-id").textContent = latestChartRows[0]?.device_id || "Waiting for data";
+  $("user-avatar").textContent = initials;
+  $("sidebar-avatar").textContent = initials;
+  $("sidebar-account-name").textContent = name;
+  $("account-avatar-large").textContent = initials;
+  const saved = profilePictureData || (()=>{try{return localStorage.getItem(`voltguard-avatar-${user.id}`)||"";}catch(_){return "";}})();
+  [$("account-avatar-large"),$("user-avatar"),$("sidebar-avatar")].forEach(el=>{
+    if (!el) return;
+    if (saved) { el.style.backgroundImage = `url("${saved}")`; el.classList.add("has-photo"); el.textContent = ""; }
+    else { el.style.backgroundImage = ""; el.classList.remove("has-photo"); el.textContent = initials; }
+  });
+}
+function sampleDemoData() {
+  const now = Date.now();
+  return Array.from({length:16},(_,i)=>{
+    const current = 1.6 + Math.sin(i*.72)*.42 + (i===12?.8:0);
+    const voltage = 229 + Math.cos(i*.5)*2.4;
+    const temperature = 30 + Math.sin(i*.34)*1.8;
+    return {created_at:new Date(now-(15-i)*5*60000).toISOString(),current_a:Number(current.toFixed(2)),voltage_v:Number(voltage.toFixed(1)),temperature_c:Number(temperature.toFixed(1)),power_w:Number((current*voltage).toFixed(1)),occupied:true,appliance_on:true,buzzer_on:i===12,led_on:true,device_id:"VG-DEMO-01"};
+  }).reverse();
+}
+function startDemoMode() {
+  demoModeActive = true;
+  demoRows = sampleDemoData();
+  latestChartRows = demoRows;
+  latestEventRows = [{id:"demo-1",event_type:"CURRENT VARIATION",message:"Illustrative sample event for demonstration",severity:"warning",resolved:false,created_at:new Date().toISOString()}];
+  $("demo-mode-toggle").textContent = "✓ Exit demo mode";
+  $("demo-mode-toggle").classList.add("demo-active");
+  $("sensor-live-label").textContent = "DEMO DATA";
+  $("sensor-live-pill").classList.remove("offline"); $("sensor-live-pill").classList.add("online");
+  $("api-status").textContent = "Demo · simulated only";
+  setLatest(demoRows[0]);
+  $("occupancy").textContent = "Occupied"; $("appliance").textContent = "ON";
+  $("buzzer").textContent = "Off"; $("led").textContent = "ON";
+  $("room-chip").textContent = "DEMO MODE";
+  $("device-state").textContent = "SIMULATED";
+  $("device-state").classList.remove("offline"); $("device-state").classList.add("online");
+  $("device-id").textContent = "Device ID: VG-DEMO-01 (sample)";
+  $("last-update").textContent = "Simulated just now";
+  $("device-footnote").textContent = "These values are generated locally for demonstration and are not from your ESP32.";
+  $("records-count").textContent = String(demoRows.length);
+  $("insight-current").textContent = `${fmt(demoRows[0].current_a)} A`;
+  $("insight-voltage").textContent = `${fmt(demoRows[0].voltage_v,1)} V`;
+  $("insight-temperature").textContent = `${fmt(demoRows[0].temperature_c,1)} °C`;
+  $("insight-alerts").textContent = "1";
+  drawChart(demoRows); renderEvents(); updateLeakageView();
+}
+async function stopDemoMode() {
+  demoModeActive = false;
+  $("demo-mode-toggle").textContent = "▷ Demo mode";
+  $("demo-mode-toggle").classList.remove("demo-active");
+  $("api-status").textContent = "Restoring live connection…";
+  ["current","voltage","temperature","power"].forEach((id,i)=>$(id).innerHTML = `-- <small>${["A","V","°C","W"][i]}</small>`);
+  $("occupancy").textContent = "Unknown"; $("appliance").textContent = "Unknown";
+  $("buzzer").textContent = "Unknown"; $("led").textContent = "Unknown";
+  $("device-state").textContent = "OFFLINE"; $("device-state").classList.remove("online"); $("device-state").classList.add("offline");
+  latestChartRows = []; latestEventRows = [];
+  drawChart([]); renderEvents(); updateLeakageView();
+  await refresh();
+}
+
+// Keep browser history and the sidebar in sync without scrolling between sections.
+document.querySelectorAll(".sidebar .nav[data-view]").forEach(link => link.addEventListener("click", event => {
+  event.preventDefault(); navigateDashboard(link.dataset.view);
+}));
+$("account-open").addEventListener("click", () => navigateDashboard("account"));
+$("user-avatar").addEventListener("click", () => navigateDashboard("account"));
+$("account-signout").addEventListener("click", () => $("logout").click());
+window.addEventListener("popstate", () => { if (dashboardVisible) navigateDashboard(location.hash.slice(1) || "overview", false); });
+$("demo-mode-toggle").addEventListener("click", () => demoModeActive ? stopDemoMode() : startDemoMode());
+$("settings-page-theme").addEventListener("click", toggleTheme);
+$("settings-page-notifications").addEventListener("click", () => $("notifications-enable").click());
+$("profile-picture").addEventListener("change", event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/") || file.size > 1024*1024) { $("profile-message").textContent = "Choose an image file smaller than 1 MB."; event.target.value=""; return; }
+  const reader = new FileReader();
+  reader.onload = () => { profilePictureData = String(reader.result); populateAccountView(); $("profile-message").textContent = "Picture preview updated in this browser."; };
+  reader.readAsDataURL(file);
+});
+$("profile-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const message = $("profile-message"); message.textContent = "Saving profile…";
+  try {
+    const updates = {data:{...(currentSession.user.user_metadata||{}),full_name:$("profile-name").value.trim(),phone:$("profile-phone").value.trim()}};
+    const {data,error} = await supabaseClient.auth.updateUser(updates);
+    if (error) throw error;
+    currentSession = {...currentSession,user:data.user};
+    if (profilePictureData) { try { localStorage.setItem(`voltguard-avatar-${data.user.id}`,profilePictureData); } catch (_) { message.textContent = "Profile saved, but the image could not fit in browser storage."; populateAccountView(); return; } }
+    populateAccountView(); message.textContent = "Profile saved.";
+  } catch (error) { message.textContent = error.message || "Could not save profile."; }
+});
+$("account-password-form").addEventListener("submit", async event => {
+  event.preventDefault(); const message=$("password-message"); message.textContent="Updating password…";
+  try { const {error}=await supabaseClient.auth.updateUser({password:$("account-new-password").value}); if(error)throw error; $("account-new-password").value=""; message.textContent="Password updated successfully."; }
+  catch(error){message.textContent=error.message||"Could not update password.";}
+});
