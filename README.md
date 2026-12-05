@@ -133,3 +133,4 @@ The current release includes a consistent dark-first interface across the landin
 
 ## Redesign (December 2026)
 New dark/light theme, persistent sidebar, overview status and recent alerts, detection history, analytics statistics, dashboard preferences and plain-text AI replies. The database schema, API routes and authentication code paths are unchanged. `api/index.py` has one added line in the assistant prompt asking for plain text.
+Updated December 2026
