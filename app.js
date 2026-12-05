@@ -76,12 +76,6 @@ function showLandingView(updateHistory=true) {
   $("app-shell").hidden = true;
   document.body.classList.remove("auth-active");
 }
-function pref(key, fallback) { try { return localStorage.getItem(`voltguard-${key}`) || fallback; } catch (_) { return fallback; } }
-function savePref(key, value) { try { localStorage.setItem(`voltguard-${key}`, value); } catch (_) {} }
-function startRefreshTimer() {
-  if (refreshTimer) clearInterval(refreshTimer);
-  refreshTimer = setInterval(refresh, Number(pref("refresh", "20")) * 1000);
-}
 function showDashboard(session) {
   currentSession = session;
   dashboardVisible = true;
@@ -90,11 +84,12 @@ function showDashboard(session) {
   $("app-shell").hidden = false;
   document.body.classList.remove("auth-active");
   setupDashboardViews();
-  navigateDashboard((["", "#sign-in", "#create-account"].includes(location.hash) ? pref("start", "overview") : location.hash.slice(1)), false);
-  populateAccountView();
+  navigateDashboard(location.hash.slice(1) || "overview", false);
   const name = session.user.user_metadata?.full_name || session.user.email || "VoltGuard User";
+  $("user-avatar").textContent = name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
   refresh();
-  startRefreshTimer();
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(refresh, 20000);
 }
 function showSignedOut() {
   currentSession = null;
@@ -125,13 +120,11 @@ async function api(path, options={}) {
 }
 function cleanAssistantText(value) {
   return String(value ?? "")
-    .replace(/\*{2,3}|__/g, "")                 // remove Markdown emphasis markers
-    .replace(/^[ \t]*(?:[-•+]|\*(?!\*))[ \t]+/gm, "")          // turn bullet items into plain lines
+    .replace(/\*{1,3}/g, "")                 // remove Markdown emphasis markers
+    .replace(/^\s*[-•]\s+/gm, "")          // turn bullet items into plain lines
     .replace(/^\s*#{1,6}\s+/gm, "")         // remove Markdown heading markers
     .replace(/`{1,3}/g, "")                    // remove inline/code fences
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1 ($2)")
-    .replace(/^[ \t]*-{3,}[ \t]*$/gm, "")
-    .replace(/ [-–—] /g, ", ")
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -152,7 +145,6 @@ function drawChart(rows) {
     return Number.isFinite(t) && t >= cutoff;
   });
   const sorted = [...filtered].reverse();
-  updateStats(sorted);
   $("chart-empty").style.display = sorted.length ? "none" : "grid";
   $("analytics-count").textContent = `${sorted.length} reading${sorted.length === 1 ? "" : "s"} in selected period`;
   // Estimate energy by integrating adjacent power samples. Gaps over one hour are capped
@@ -239,23 +231,10 @@ async function refresh() {
     console.error(e);
   }
 }
-function eventMarkup(list, emptyText) {
-  return list.length ? list.map(e=>`<div class="event"><span class="event-mark ${escapeHtml(e.severity || "warning")}"></span><div class="event-copy"><b>${escapeHtml(e.event_type || "EVENT")} <em class="event-state ${e.resolved ? "resolved" : "unresolved"}">${e.resolved ? "RESOLVED" : "OPEN"}</em></b><small>${demoModeActive ? "SIMULATED · " : ""}${escapeHtml(e.message || "")} · ${e.created_at ? new Date(e.created_at).toLocaleString() : ""}</small></div></div>`).join("") : `<div class="empty-state">${emptyText}</div>`;
-}
 function renderEvents() {
   const filter = $("alert-filter")?.value || "all";
   const filtered = latestEventRows.filter(e => filter === "all" || (filter === "open" ? !e.resolved : Boolean(e.resolved)));
-  $("events-list").innerHTML = eventMarkup(filtered, "No alerts match this filter.");
-  $("ov-events").innerHTML = eventMarkup(latestEventRows.slice(0,5), "No events recorded yet.");
-  $("leak-history").innerHTML = eventMarkup(latestEventRows.filter(e => /WASTAGE|CURRENT/.test(e.event_type || "")), "No detections recorded.");
-}
-function updateStats(rows) {
-  const keys = [["current_a","Current","A",2],["voltage_v","Voltage","V",1],["power_w","Power","W",1],["temperature_c","Temperature","°C",1]];
-  $("stat-grid").innerHTML = keys.map(([key,label,unit,d]) => {
-    const v = rows.map(r => r[key]).filter(x => x !== null && x !== undefined).map(Number);
-    const avg = v.length ? (v.reduce((a,b)=>a+b,0)/v.length).toFixed(d) : "--";
-    return `<div><small>Average ${label.toLowerCase()}</small><strong>${avg} ${unit}</strong><span>${v.length ? `Low ${Math.min(...v).toFixed(d)} · High ${Math.max(...v).toFixed(d)}` : "No data"}</span></div>`;
-  }).join("");
+  $("events-list").innerHTML = filtered.length ? filtered.map(e=>`<div class="event"><span class="event-mark ${escapeHtml(e.severity || "warning")}"></span><div class="event-copy"><b>${escapeHtml(e.event_type || "EVENT")} <em class="event-state ${e.resolved ? "resolved" : "unresolved"}">${e.resolved ? "RESOLVED" : "OPEN"}</em></b><small>${escapeHtml(e.message || "")} · ${e.created_at ? new Date(e.created_at).toLocaleString() : ""}</small></div></div>`).join("") : '<div class="empty-state">No alerts match this filter.</div>';
 }
 function openChat() {
   $("assistant").classList.add("chat-open");
@@ -381,13 +360,9 @@ $("logout").addEventListener("click",async ()=>{
 $("refresh").addEventListener("click", refresh);
 $("analytics-range").addEventListener("change", () => drawChart(latestChartRows));
 $("alert-filter").addEventListener("change", renderEvents);
-$("chat-launcher").addEventListener("click", () => navigateDashboard("assistant"));
+$("chat-launcher").addEventListener("click", openChat);
 $("chat-close").addEventListener("click", closeChat);
-$("settings-open").addEventListener("click", () => navigateDashboard("settings"));
-$("pref-refresh").value = pref("refresh", "20");
-$("pref-start").value = pref("start", "overview");
-$("pref-refresh").addEventListener("change", e => { savePref("refresh", e.target.value); if (dashboardVisible) startRefreshTimer(); });
-$("pref-start").addEventListener("change", e => savePref("start", e.target.value));
+$("settings-open").addEventListener("click", () => { $("settings-popover").hidden = false; });
 $("settings-close").addEventListener("click", () => { $("settings-popover").hidden = true; });
 $("settings-theme").addEventListener("click", toggleTheme);
 $("report-download").addEventListener("click", downloadReport);
@@ -555,7 +530,7 @@ function setupDashboardViews() {
     return section;
   };
   const overview = makeView("overview", "Overview", "IOT ENERGY MANAGEMENT");
-  overview.append(welcome, metrics, $("overview-extra"));
+  overview.append(welcome, metrics);
   const live = makeView("live", "Live monitoring", "DEVICE TELEMETRY");
   live.append(roomPanel, device);
   const analytics = makeView("analytics", "Analytics", "ENERGY INSIGHTS");
@@ -580,20 +555,10 @@ function navigateDashboard(view, push=true) {
   if (push) history.pushState({voltguardView:view}, "", `#${view}`);
   if (view === "account") populateAccountView();
   if (view === "leakage") updateLeakageView();
-  $("chat-launcher").hidden = view === "assistant";
   if (view === "assistant") openChat(); else closeChat();
   window.scrollTo({top:0, behavior:"smooth"});
 }
-function updateOverview() {
-  const latest = latestChartRows[0];
-  const open = latestEventRows.filter(event => !event.resolved).length;
-  $("ov-electric").textContent = !latest ? "Waiting for data" : open ? "Needs review" : "No open alerts";
-  $("ov-device").textContent = $("device-state").textContent;
-  $("ov-open").textContent = String(open);
-  $("ov-last").textContent = latest?.created_at ? new Date(latest.created_at).toLocaleString() : "--";
-}
 function updateLeakageView() {
-  updateOverview();
   const latest = latestChartRows[0];
   const open = latestEventRows.filter(event => !event.resolved).length;
   $("leakage-mode-label").textContent = demoModeActive ? "SIMULATED DATA" : "LIVE DATA";

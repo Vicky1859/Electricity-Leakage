@@ -130,6 +130,3 @@ VoltGuard is an educational monitoring prototype. Its readings and detection ind
 ## Latest interface update
 
 The current release includes a consistent dark-first interface across the landing, authentication, and dashboard screens; direct Sign In and Create Account actions on the landing page; dedicated dashboard views; a local-only Demo Mode; account and settings pages; and plain-text formatting for AI assistant replies. Assistant Markdown emphasis and leading bullet markers are cleaned before display. Demo readings are generated in the browser and are not submitted to the database.
-
-## Redesign (December 2026)
-New dark/light theme, persistent sidebar, overview status and recent alerts, detection history, analytics statistics, dashboard preferences and plain-text AI replies. The database schema, API routes and authentication code paths are unchanged. `api/index.py` has one added line in the assistant prompt asking for plain text.
