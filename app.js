@@ -250,6 +250,7 @@ function setBusy(button, busy, busyText="Please wait…") {
 
 $("auth-theme-toggle").addEventListener("click", toggleTheme);
 $("landing-login").addEventListener("click", () => showAuthView("login"));
+$("landing-signup").addEventListener("click", () => showAuthView("signup"));
 $("hero-login").addEventListener("click", () => showAuthView("login"));
 $("about-login").addEventListener("click", () => showAuthView("login"));
 
@@ -352,7 +353,10 @@ $("notifications-enable").addEventListener("click", async () => {
   const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
   browserAlertsEnabled = permission === "granted";
   $("notifications-enable").textContent = browserAlertsEnabled ? "Enabled" : "Try again";
-  $("settings-note").textContent = browserAlertsEnabled ? "Browser notifications are enabled for new alerts while this dashboard is open." : "Notification permission was not granted. You can change it in your browser settings.";
+  const notificationMessage = browserAlertsEnabled ? "Browser notifications are enabled for new alerts while this dashboard is open." : "Notification permission was not granted. You can change it in your browser settings.";
+  $("settings-note").textContent = notificationMessage;
+  if ($("settings-page-note")) $("settings-page-note").textContent = notificationMessage;
+  $("settings-page-notifications").textContent = browserAlertsEnabled ? "Enabled" : "Enable";
 });
 $("chat-form").addEventListener("submit", async (e)=>{
   e.preventDefault();

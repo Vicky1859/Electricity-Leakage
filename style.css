@@ -105,6 +105,30 @@ body {
   color: #42d6c4;
 }
 
+.landing-auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.landing-signup {
+  border: 1px solid #42d6c4;
+  background: #42d6c4;
+  color: #061622;
+  border-radius: 9px;
+  padding: 12px 17px;
+  font: 700 12px "DM Sans";
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.landing-signup:hover {
+  background: #68e6d7;
+  box-shadow: 0 8px 24px rgba(66,214,196,.18);
+  transform: translateY(-2px);
+}
+
 .landing-login,
 .hero-buttons button,
 .landing-about button {

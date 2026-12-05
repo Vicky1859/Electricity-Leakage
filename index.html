@@ -9,7 +9,7 @@
   <script>
     try { document.documentElement.dataset.theme = localStorage.getItem("voltguard-theme") || "dark"; } catch (_) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="/style.css?v=20261205-refresh1">
+  <link rel="stylesheet" href="/style.css?v=20261205-verified-build2">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -33,9 +33,10 @@
       <a href="#about">About</a>
     </nav>
 
-    <button id="landing-login" class="landing-login">
-      Sign In →
-    </button>
+    <div class="landing-auth-actions">
+      <button id="landing-login" class="landing-login" type="button">Sign In</button>
+      <button id="landing-signup" class="landing-signup" type="button">Create Account</button>
+    </div>
   </header>
 
   <main>
@@ -288,5 +289,5 @@
   <section class="settings-popover" id="settings-popover" hidden aria-label="Dashboard settings"><div class="settings-head"><div><b>Dashboard settings</b><small>Personalize your workspace</small></div><button id="settings-close" type="button" aria-label="Close settings">×</button></div><div class="settings-row"><div><b>Appearance</b><small>Switch between dark and light mode</small></div><button id="settings-theme" class="settings-action" type="button">Toggle theme</button></div><div class="settings-row"><div><b>Browser alerts</b><small>Get a notification when new alerts arrive</small></div><button id="notifications-enable" class="settings-action" type="button">Enable</button></div><p class="settings-note" id="settings-note">Browser notifications are optional and require your permission.</p></section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/app.js?v=20261205-refresh1"></script>
+<script src="/app.js?v=20261205-verified-build2"></script>
 </body></html>

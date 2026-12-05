@@ -24,17 +24,20 @@ The HTML references versioned CSS and JavaScript URLs so browsers are less likel
 
 The supplied abstract describes ESP32 with current, voltage and temperature sensors, alerts through buzzer and IoT dashboard, optional relay, and historical data. The IEEE paper additionally describes PIR occupancy sensing and the rule where a room is unoccupied while an appliance continues drawing current. This dashboard includes both sets of fields so the two documents are represented without treating them as identical.
 
-## 1. Upload to GitHub
+## 1. Update your existing GitHub repository
 
-Upload the **contents** of this folder to the root of a new GitHub repository. The root should contain `api/`, `supabase/`, `index.html`, `style.css`, `app.js`, `requirements.txt` and `vercel.json`.
+Extract this ZIP on your computer. In your existing GitHub repository, open the repository root, choose **Add file → Upload files**, and upload the extracted project contents. The repository root must contain `index.html`, `style.css`, `app.js`, `api/index.py`, `supabase/schema.sql`, `requirements.txt`, `vercel.json` and `README.md`. Do not upload the ZIP itself and do not upload the enclosing folder as a nested directory. Replace the existing files when GitHub asks.
 
-Never commit `.env` or a real API key. `.env.example` contains placeholders only.
+Do not upload `.env` and never commit real API keys. `.env.example` contains empty placeholders only. Keep your existing Vercel environment variables unchanged.
 
-## 2. Create Supabase database
+## 2. Supabase database
 
+This UI refresh keeps the existing `supabase/schema.sql` unchanged. If you already have a working VoltGuard Supabase project, do not reset the database or rerun the schema as part of this frontend update. For a brand-new installation only, create a Supabase project and use `supabase/schema.sql` once in the SQL Editor.
+
+For a new installation:
 1. Create a Supabase project.
 2. Open SQL Editor.
-3. Paste and run `supabase/schema.sql`.
+3. Paste and run `supabase/schema.sql` once.
 4. In Project Settings → API, copy the Project URL, the `service_role` secret, and the publishable key (or legacy `anon` key).
 5. Keep the service-role key private. Only the publishable/anon key is sent to the browser.
 6. In Authentication → URL Configuration, set your deployed Vercel domain as the Site URL and add it to the Redirect URLs list.
@@ -126,4 +129,4 @@ VoltGuard is an educational monitoring prototype. Its readings and detection ind
 
 ## Latest interface update
 
-The current release includes a consistent dark-first interface across the landing, authentication, and dashboard screens; dedicated dashboard views; a local-only Demo Mode; account and settings pages; and plain-text formatting for AI assistant replies. Assistant Markdown emphasis and leading bullet markers are cleaned before display. Demo readings are generated in the browser and are not submitted to the database.
+The current release includes a consistent dark-first interface across the landing, authentication, and dashboard screens; direct Sign In and Create Account actions on the landing page; dedicated dashboard views; a local-only Demo Mode; account and settings pages; and plain-text formatting for AI assistant replies. Assistant Markdown emphasis and leading bullet markers are cleaned before display. Demo readings are generated in the browser and are not submitted to the database.
