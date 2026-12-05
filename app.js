@@ -32,10 +32,16 @@ function setAuthMessage(message, success=false) {
   el.textContent = message || "";
   el.classList.toggle("success", Boolean(success));
 }
-function showAuthView(view="login") {
+function showAuthView(view="login", updateHistory=true) {
+  // Authentication is a separate full-page view, never an in-page anchor scroll.
+  if (updateHistory) {
+    const route = view === "signup" ? "#create-account" : view === "reset" ? "#reset-password" : "#sign-in";
+    if (location.hash !== route) history.pushState({ voltguardView: "auth", authView: view }, "", route);
+  }
   $("landing-page").hidden = true;
   $("auth-screen").hidden = false;
   $("app-shell").hidden = true;
+  document.body.classList.add("auth-active");
 
   $("login-form").hidden = view !== "login";
   $("signup-form").hidden = view !== "signup";
@@ -60,6 +66,15 @@ function showAuthView(view="login") {
     "Sign in to continue to your energy dashboard.";
 
   setAuthMessage("");
+  const firstField = view === "signup" ? $("signup-name") : view === "reset" ? $("reset-email") : view === "update-password" ? $("new-password") : $("login-email");
+  requestAnimationFrame(() => firstField?.focus({ preventScroll: true }));
+}
+function showLandingView(updateHistory=true) {
+  if (updateHistory && location.hash) history.pushState({ voltguardView: "landing" }, "", location.pathname + location.search);
+  $("landing-page").hidden = false;
+  $("auth-screen").hidden = true;
+  $("app-shell").hidden = true;
+  document.body.classList.remove("auth-active");
 }
 function showDashboard(session) {
   currentSession = session;
@@ -67,6 +82,7 @@ function showDashboard(session) {
   $("landing-page").hidden = true;
   $("auth-screen").hidden = true;
   $("app-shell").hidden = false;
+  document.body.classList.remove("auth-active");
   setupDashboardViews();
   navigateDashboard(location.hash.slice(1) || "overview", false);
   const name = session.user.user_metadata?.full_name || session.user.email || "VoltGuard User";
@@ -88,6 +104,7 @@ function showSignedOut() {
   $("app-shell").hidden = true;
   $("auth-screen").hidden = true;
   $("landing-page").hidden = false;
+  document.body.classList.remove("auth-active");
 }
 async function api(path, options={}) {
   const {data:{session}} = await supabaseClient.auth.getSession();
@@ -249,6 +266,7 @@ function setBusy(button, busy, busyText="Please wait…") {
 }
 
 $("auth-theme-toggle").addEventListener("click", toggleTheme);
+$("auth-home").addEventListener("click", () => showLandingView());
 $("landing-login").addEventListener("click", () => showAuthView("login"));
 $("landing-signup").addEventListener("click", () => showAuthView("signup"));
 $("hero-login").addEventListener("click", () => showAuthView("login"));
@@ -637,7 +655,14 @@ document.querySelectorAll(".sidebar .nav[data-view]").forEach(link => link.addEv
 $("account-open").addEventListener("click", () => navigateDashboard("account"));
 $("user-avatar").addEventListener("click", () => navigateDashboard("account"));
 $("account-signout").addEventListener("click", () => $("logout").click());
-window.addEventListener("popstate", () => { if (dashboardVisible) navigateDashboard(location.hash.slice(1) || "overview", false); });
+window.addEventListener("popstate", (event) => {
+  if (dashboardVisible) {
+    navigateDashboard(location.hash.slice(1) || "overview", false);
+    return;
+  }
+  if (event.state?.voltguardView === "auth") showAuthView(event.state.authView || "login", false);
+  else if (!currentSession) showLandingView(false);
+});
 $("demo-mode-toggle").addEventListener("click", () => demoModeActive ? stopDemoMode() : startDemoMode());
 $("settings-page-theme").addEventListener("click", toggleTheme);
 $("settings-page-notifications").addEventListener("click", () => $("notifications-enable").click());

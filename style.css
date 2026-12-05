@@ -1192,3 +1192,13 @@ footer{color:#71859a}
 :root[data-theme="light"] .secondary-action,:root[data-theme="light"] .settings-action{background:#f2f6fa;color:#263d52;border-color:#d2dee8}
 @media(max-width:1050px){.sidebar{width:220px;min-width:220px}.main{width:calc(100% - 220px);padding:24px 22px}.top-actions{gap:6px}.topbar{align-items:flex-start}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.app-shell{display:block}.sidebar{position:relative;width:100%;height:auto;min-width:0;padding:13px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0 4px 13px}.sidebar .side-label,.side-bottom,.side-label-bottom{display:none}.sidebar .nav{display:inline-flex;width:auto;min-height:37px;margin:2px;padding:8px 10px;font-size:11px}.sidebar .nav span:not(.nav-icon){display:inline!important}.account-nav{margin:8px 0 0;width:100%}.main{width:100%;padding:18px 14px}.topbar{flex-direction:column;align-items:stretch}.top-actions{flex-wrap:wrap}.welcome{padding:23px 20px;min-height:150px}.welcome-icon{width:58px;height:58px;font-size:34px;border-radius:16px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid,.lower-grid{grid-template-columns:1fr}.dashboard-view .assistant-card{min-height:0}.dashboard-view .assistant-card .chat-messages{min-height:220px}}
+
+/* Phase 1: dedicated authentication-page navigation */
+.auth-brand-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+.auth-home-button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:9px;padding:9px 12px;font:600 11px "DM Sans";cursor:pointer;transition:color .2s,border-color .2s,transform .2s}
+.auth-home-button:hover{color:var(--cyan);border-color:var(--cyan);transform:translateY(-1px)}
+body.auth-active{min-height:100vh;overflow-x:hidden}
+#auth-screen:not([hidden]){position:relative;isolation:isolate}
+#auth-screen:not([hidden]) .auth-card{animation:auth-card-enter .28s ease both}
+@keyframes auth-card-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.auth-brand-actions{gap:7px}.auth-home-button{padding:8px 9px;font-size:10px}}
