@@ -9,7 +9,7 @@
   <script>
     try { document.documentElement.dataset.theme = localStorage.getItem("voltguard-theme") || "dark"; } catch (_) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="/style.css?v=20261205-redesign">
+  <link rel="stylesheet" href="/style.css?v=20261205-black">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -261,6 +261,7 @@
   </aside>
   <main class="main">
     <header class="topbar"><div><div class="eyebrow">IOT ENERGY MANAGEMENT</div><h1 id="topbar-title">Overview</h1></div><div class="top-actions"><button class="demo-mode-btn" id="demo-mode-toggle" type="button">▷ Demo mode</button><span class="live-pill sensor-live offline" id="sensor-live-pill"><i></i><span id="sensor-live-label">DEVICE OFFLINE</span></span><button class="icon-btn" id="settings-open" type="button" aria-label="Open settings" title="Settings">⚙</button><button class="icon-btn" id="report-download" type="button" title="Export report">⇩</button><button class="icon-btn" id="refresh" aria-label="Refresh readings" title="Refresh readings">↻</button><button class="theme-toggle" id="dashboard-theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☀</button><button class="logout-btn" id="logout" type="button">Log out</button><button class="avatar avatar-button" id="user-avatar" type="button" aria-label="Open my account">VG</button></div></header>
+    <div class="demo-banner" id="demo-banner" role="status" hidden><i></i><b>SIMULATED LIVE FEED</b><span id="demo-banner-text"></span></div>
     <section class="welcome"><div><p class="eyebrow">SMART ELECTRICITY LEAKAGE DETECTION</p><h2>Monitor smarter. <span>Stay safer.</span></h2><p>Track occupancy, electrical readings and unusual activity from one dashboard.</p></div><div class="welcome-icon">ϟ</div></section>
     <section class="metrics" id="overview">
       <article class="metric"><div class="metric-top"><span>Current</span><span class="metric-icon">↯</span></div><strong id="current">-- <small>A</small></strong><p>Measured load current</p></article>
@@ -293,5 +294,5 @@
   <section class="settings-popover" id="settings-popover" hidden aria-label="Dashboard settings"><div class="settings-head"><div><b>Dashboard settings</b><small>Personalize your workspace</small></div><button id="settings-close" type="button" aria-label="Close settings">×</button></div><div class="settings-row"><div><b>Appearance</b><small>Switch between dark and light mode</small></div><button id="settings-theme" class="settings-action" type="button">Toggle theme</button></div><div class="settings-row"><div><b>Browser alerts</b><small>Get a notification when new alerts arrive</small></div><button id="notifications-enable" class="settings-action" type="button">Enable</button></div><p class="settings-note" id="settings-note">Browser notifications are optional and require your permission.</p></section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/app.js?v=20261205-redesign"></script>
+<script src="/app.js?v=20261205-black"></script>
 </body></html>

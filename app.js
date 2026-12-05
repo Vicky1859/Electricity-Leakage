@@ -100,6 +100,7 @@ function showSignedOut() {
   currentSession = null;
   dashboardVisible = false;
   demoModeActive = false;
+  stopDemoFeed();
   const demoButton = $("demo-mode-toggle");
   if (demoButton) { demoButton.textContent = "▷ Demo mode"; demoButton.classList.remove("demo-active"); }
 
@@ -381,7 +382,8 @@ $("logout").addEventListener("click",async ()=>{
 $("refresh").addEventListener("click", refresh);
 $("analytics-range").addEventListener("change", () => drawChart(latestChartRows));
 $("alert-filter").addEventListener("change", renderEvents);
-$("chat-launcher").addEventListener("click", () => navigateDashboard("assistant"));
+$("chat-launcher").addEventListener("click", () => $("assistant").classList.contains("chat-open") ? closeChat() : openChat());
+document.addEventListener("keydown", e => { if (e.key === "Escape" && dashboardVisible) closeChat(); });
 $("chat-close").addEventListener("click", closeChat);
 $("settings-open").addEventListener("click", () => navigateDashboard("settings"));
 $("pref-refresh").value = pref("refresh", "20");
@@ -562,14 +564,13 @@ function setupDashboardViews() {
   analytics.append(chartPanel);
   const alerts = makeView("alerts", "Alerts & events", "EVENT ACTIVITY");
   alerts.append(alertPanel);
-  const assistant = makeView("assistant", "VoltGuard AI assistant", "PROJECT ASSISTANT");
-  assistant.append(assistantPanel);
+  $("app-shell").appendChild(assistantPanel); // floating chat window, not a page
   [readings, oldAlerts].forEach(node => node.remove());
   dashboardViewsReady = true;
 }
 function navigateDashboard(view, push=true) {
   if (view === "account") view = "account";
-  const valid = ["overview", "live", "leakage", "alerts", "analytics", "assistant", "settings", "account"];
+  const valid = ["overview", "live", "leakage", "alerts", "analytics", "settings", "account"];
   if (!valid.includes(view)) view = "overview";
   setupDashboardViews();
   activeDashboardView = view;
@@ -580,8 +581,7 @@ function navigateDashboard(view, push=true) {
   if (push) history.pushState({voltguardView:view}, "", `#${view}`);
   if (view === "account") populateAccountView();
   if (view === "leakage") updateLeakageView();
-  $("chat-launcher").hidden = view === "assistant";
-  if (view === "assistant") openChat(); else closeChat();
+
   window.scrollTo({top:0, behavior:"smooth"});
 }
 function updateOverview() {
@@ -643,6 +643,35 @@ function sampleDemoData() {
     return {created_at:new Date(now-(15-i)*5*60000).toISOString(),current_a:Number(current.toFixed(2)),voltage_v:Number(voltage.toFixed(1)),temperature_c:Number(temperature.toFixed(1)),power_w:Number((current*voltage).toFixed(1)),occupied:true,appliance_on:true,buzzer_on:i===12,led_on:true,device_id:"VG-DEMO-01"};
   }).reverse();
 }
+let demoTimer = null;
+let demoStep = 0;
+function stopDemoFeed() {
+  if (demoTimer) clearInterval(demoTimer);
+  demoTimer = null;
+  $("demo-banner").hidden = true;
+}
+// Adds one simulated reading every 3 seconds; every 20 steps the room is "empty" for 6 steps.
+function demoTick() {
+  demoStep += 1;
+  const empty = demoStep % 20 >= 8 && demoStep % 20 < 14;
+  const current = Number((1.6 + Math.sin(demoStep * .7) * .4 + Math.random() * .15).toFixed(2));
+  const voltage = Number((229 + Math.cos(demoStep * .5) * 2.4).toFixed(1));
+  const reading = {created_at:new Date().toISOString(), current_a:current, voltage_v:voltage, temperature_c:Number((30 + Math.sin(demoStep * .3) * 1.8).toFixed(1)), power_w:Number((current * voltage).toFixed(1)), occupied:!empty, appliance_on:true, buzzer_on:empty, led_on:true, device_id:"VG-DEMO-01"};
+  demoRows = [reading, ...demoRows].slice(0, 40);
+  latestChartRows = demoRows;
+  if (demoStep % 20 === 8) latestEventRows = [{id:`demo-${demoStep}`, event_type:"WASTAGE", message:"Sample: room empty while an appliance is on", severity:"warning", resolved:false, created_at:reading.created_at}, ...latestEventRows].slice(0, 10);
+  if (demoStep % 20 === 14) latestEventRows = latestEventRows.map(e => ({...e, resolved:true}));
+  setLatest(reading);
+  $("room-chip").textContent = empty ? "DEMO · EMPTY ROOM" : "DEMO MODE";
+  $("last-update").textContent = "Simulated just now";
+  $("records-count").textContent = String(demoRows.length);
+  $("insight-current").textContent = `${fmt(reading.current_a)} A`;
+  $("insight-voltage").textContent = `${fmt(reading.voltage_v,1)} V`;
+  $("insight-temperature").textContent = `${fmt(reading.temperature_c,1)} °C`;
+  $("insight-alerts").textContent = String(latestEventRows.filter(e => !e.resolved).length);
+  $("demo-banner-text").textContent = empty ? "Scenario: room empty, appliance still on, buzzer active" : "Scenario: room occupied, normal use";
+  drawChart(demoRows); renderEvents(); updateLeakageView();
+}
 function startDemoMode() {
   demoModeActive = true;
   demoRows = sampleDemoData();
@@ -668,8 +697,14 @@ function startDemoMode() {
   $("insight-temperature").textContent = `${fmt(demoRows[0].temperature_c,1)} °C`;
   $("insight-alerts").textContent = "1";
   drawChart(demoRows); renderEvents(); updateLeakageView();
+  stopDemoFeed();
+  demoStep = 0;
+  $("demo-banner").hidden = false;
+  $("demo-banner-text").textContent = "Scenario: room occupied, normal use";
+  demoTimer = setInterval(demoTick, 3000);
 }
 async function stopDemoMode() {
+  stopDemoFeed();
   demoModeActive = false;
   $("demo-mode-toggle").textContent = "▷ Demo mode";
   $("demo-mode-toggle").classList.remove("demo-active");
@@ -685,7 +720,7 @@ async function stopDemoMode() {
 
 // Keep browser history and the sidebar in sync without scrolling between sections.
 document.querySelectorAll(".sidebar .nav[data-view]").forEach(link => link.addEventListener("click", event => {
-  event.preventDefault(); navigateDashboard(link.dataset.view);
+  event.preventDefault(); if (link.dataset.view === "assistant") openChat(); else navigateDashboard(link.dataset.view);
 }));
 $("account-open").addEventListener("click", () => navigateDashboard("account"));
 $("user-avatar").addEventListener("click", () => navigateDashboard("account"));
